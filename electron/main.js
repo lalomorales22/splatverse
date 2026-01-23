@@ -48,7 +48,7 @@ function createMainWindow() {
     // Load the app
     if (isDev) {
         mainWindow.loadURL('http://localhost:5173');
-        mainWindow.webContents.openDevTools();
+        // DevTools can be opened manually with Cmd+Option+I (Mac) or Ctrl+Shift+I (Windows/Linux)
     } else {
         mainWindow.loadFile(join(__dirname, '../dist/index.html'));
     }
