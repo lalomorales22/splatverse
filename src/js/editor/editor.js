@@ -481,7 +481,7 @@ function drawGrid() {
 }
 
 function drawConnections() {
-    ctx.strokeStyle = '#7c3aed';
+    ctx.strokeStyle = '#047857';
     ctx.lineWidth = 2;
 
     for (const chunk of chunks) {
@@ -515,7 +515,7 @@ function drawConnections() {
                 toPos.y - arrowSize * Math.sin(angle + Math.PI / 6)
             );
             ctx.closePath();
-            ctx.fillStyle = '#7c3aed';
+            ctx.fillStyle = '#047857';
             ctx.fill();
         }
     }
@@ -532,13 +532,13 @@ function drawChunks() {
 
         // Glow for selected
         if (isSelected || isBeingDragged) {
-            ctx.shadowColor = '#7c3aed';
+            ctx.shadowColor = '#047857';
             ctx.shadowBlur = 20;
         }
 
         // Background
         ctx.fillStyle = isSelected ? '#22222e' : '#1a1a24';
-        ctx.strokeStyle = isSelected ? '#7c3aed' : (isOrigin ? '#10b981' : '#333340');
+        ctx.strokeStyle = isSelected ? '#047857' : (isOrigin ? '#10b981' : '#333340');
         ctx.lineWidth = isSelected ? 3 : 2;
 
         // Draw rounded rect

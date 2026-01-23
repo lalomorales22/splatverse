@@ -154,9 +154,9 @@ export async function loadSplatWorld(splatUrl, position = { x: 0, y: 0, z: 0 }) 
         // Create new SplatMesh
         currentSplat = new SplatMesh({ url: splatUrl });
 
-        // Position and orient
+        // Position and orient (flip 180° on X axis to correct World Labs orientation)
         currentSplat.position.set(position.x, position.y, position.z);
-        currentSplat.quaternion.set(0, 0, 0, 1); // Identity quaternion (x, y, z, w)
+        currentSplat.rotation.x = Math.PI;
 
         // Add to scene
         scene.add(currentSplat);
@@ -195,7 +195,7 @@ export async function addSplatChunk(splatUrl, position, id) {
     try {
         const chunk = new SplatMesh({ url: splatUrl });
         chunk.position.set(position.x, position.y, position.z);
-        chunk.quaternion.set(0, 0, 0, 1); // Identity quaternion (x, y, z, w)
+        chunk.rotation.x = Math.PI; // Flip 180° on X axis to correct World Labs orientation
         chunk.userData.chunkId = id;
         scene.add(chunk);
         return chunk;

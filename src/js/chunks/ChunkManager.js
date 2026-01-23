@@ -144,16 +144,23 @@ export class ChunkManager {
 
     /**
      * Create a portal between two chunks
+     * @param {boolean} skipConnectionUpdate - If true, don't add to chunk.connections (used when loading from DB)
      */
-    createPortal(fromChunkId, toChunkId, position, direction = 'north') {
+    createPortal(fromChunkId, toChunkId, position, direction = 'north', skipConnectionUpdate = false) {
         const scene = getScene();
         if (!scene) return null;
+
+        // Check for duplicate portal
+        const portalId = `${fromChunkId}-${toChunkId}`;
+        if (this.portals.some(p => p.id === portalId)) {
+            return null; // Portal already exists
+        }
 
         // Create portal visual
         const portalGeometry = new THREE.TorusGeometry(1.5, 0.1, 16, 32);
         const portalMaterial = new THREE.MeshStandardMaterial({
-            color: 0x7c3aed,
-            emissive: 0x7c3aed,
+            color: 0x047857,
+            emissive: 0x047857,
             emissiveIntensity: 0.5,
             transparent: true,
             opacity: 0.8
@@ -185,7 +192,7 @@ export class ChunkManager {
         // Add glow effect
         const glowGeometry = new THREE.TorusGeometry(1.5, 0.3, 16, 32);
         const glowMaterial = new THREE.MeshBasicMaterial({
-            color: 0x7c3aed,
+            color: 0x047857,
             transparent: true,
             opacity: 0.3
         });
@@ -207,14 +214,20 @@ export class ChunkManager {
 
         this.portals.push(portal);
 
-        // Update chunk connections
-        const fromChunk = this.chunks.get(fromChunkId);
-        if (fromChunk) {
-            fromChunk.connections.push({
-                toChunk: toChunkId,
-                portalPosition: position,
-                direction
-            });
+        // Update chunk connections (skip if loading from database)
+        if (!skipConnectionUpdate) {
+            const fromChunk = this.chunks.get(fromChunkId);
+            if (fromChunk) {
+                // Check if connection already exists
+                const existingConn = fromChunk.connections.find(c => c.toChunk === toChunkId);
+                if (!existingConn) {
+                    fromChunk.connections.push({
+                        toChunk: toChunkId,
+                        portalPosition: position,
+                        direction
+                    });
+                }
+            }
         }
 
         console.log(`🌀 Created portal from ${fromChunkId} to ${toChunkId || 'unexplored'}`);

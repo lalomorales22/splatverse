@@ -947,7 +947,7 @@ async function loadWorldFromGallery(worldId) {
                 });
             }
 
-            // Create portal visuals for connections
+            // Create portal visuals for connections (skip connection updates since we loaded from DB)
             updateProgress('Creating portals...', 90);
             for (const chunk of savedChunks) {
                 if (chunk.connections && chunk.connections.length > 0) {
@@ -958,7 +958,7 @@ async function loadWorldFromGallery(worldId) {
                             y: 0,
                             z: chunk.position.z + (conn.direction === 'north' ? -20 : conn.direction === 'south' ? 20 : 0)
                         };
-                        state.chunkManager.createPortal(chunk.id, conn.toChunk, portalPos, conn.direction);
+                        state.chunkManager.createPortal(chunk.id, conn.toChunk, portalPos, conn.direction, true);
                     }
                 }
             }
