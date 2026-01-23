@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splatverse - Infinite World Explorer</title>
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Title Bar (macOS style) -->
+  <div class="titlebar">
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-title">Splatverse</div>
+  </div>
+
+  <!-- Main Container -->
+  <div id="app">
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <!-- Crosshair -->
+      <div class="crosshair"></div>
+      
+      <!-- Controls Hint -->
+      <div class="controls-hint">
+        <span class="key">WASD</span> Move
+        <span class="key">Q/E</span> Up/Down
+        <span class="key">Mouse</span> Look
+        <span class="key">F</span> Fly
+        <span class="key">P</span> Properties
+      </div>
+
+      <!-- Mode Indicator -->
+      <div id="mode-indicator" class="mode-indicator">
+        <span class="mode-icon">🚶</span>
+        <span class="mode-text">Walk Mode</span>
+      </div>
+
+      <!-- Expand Button -->
+      <button id="expand-btn" class="expand-btn hidden">
+        <span class="expand-icon">✨</span>
+        Expand World
+      </button>
+
+      <!-- Generation Progress -->
+      <div id="generation-progress" class="generation-progress hidden">
+        <div class="progress-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="progress-bg" cx="50" cy="50" r="45"/>
+            <circle class="progress-bar" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="progress-icon">🌌</div>
+        </div>
+        <div class="progress-text">Generating world...</div>
+        <div class="progress-status" id="progress-status">Initializing</div>
+      </div>
+    </div>
+
+    <!-- Properties Panel -->
+    <aside id="properties-panel" class="properties-panel hidden">
+      <div class="panel-header">
+        <h2>Properties</h2>
+        <button class="panel-close" id="close-properties">×</button>
+      </div>
+
+      <div class="panel-content">
+        <!-- Navigation Section -->
+        <section class="panel-section">
+          <h3>Navigation</h3>
+          <div class="toggle-group">
+            <button class="toggle-btn active" data-mode="walk">
+              <span>🚶</span> Walk
+            </button>
+            <button class="toggle-btn" data-mode="fly">
+              <span>🚀</span> Fly
+            </button>
+          </div>
+        </section>
+
+        <!-- Theme Section -->
+        <section class="panel-section">
+          <h3>Theme Expansion</h3>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="theme-mode" value="same" checked>
+              <span class="radio-label">Same Theme</span>
+              <span class="radio-desc">Keep consistent style</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="theme-mode" value="evolving">
+              <span class="radio-label">Evolving Theme</span>
+              <span class="radio-desc">Let the world change</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Expansion Mode -->
+        <section class="panel-section">
+          <h3>Expansion Mode</h3>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="expand-mode" value="portal" checked>
+              <span class="radio-label">Portal System</span>
+              <span class="radio-desc">Place portals to expand</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="expand-mode" value="button">
+              <span class="radio-label">Manual Button</span>
+              <span class="radio-desc">Click to expand</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Model Selection -->
+        <section class="panel-section">
+          <h3>Generation Model</h3>
+          <div class="select-wrapper">
+            <select id="model-select">
+              <option value="Marble 0.1-mini">⚡ Mini (150 credits, ~30s)</option>
+              <option value="Marble 0.1-plus">✨ Plus (1500 credits, ~5min)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Seed -->
+        <section class="panel-section">
+          <h3>Seed</h3>
+          <div class="input-group">
+            <input type="number" id="seed-input" placeholder="Random" min="0">
+            <button class="btn-icon" id="randomize-seed" title="Randomize">🎲</button>
+          </div>
+        </section>
+
+        <!-- Current World Info -->
+        <section class="panel-section" id="world-info-section">
+          <h3>Current World</h3>
+          <div class="world-info">
+            <div class="info-row">
+              <span class="info-label">Prompt:</span>
+              <span class="info-value" id="info-prompt">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Chunks:</span>
+              <span class="info-value" id="info-chunks">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="panel-section panel-actions">
+          <button class="btn btn-primary" id="btn-new-world">
+            <span>✨</span> New World
+          </button>
+          <button class="btn btn-secondary" id="btn-gallery">
+            <span>📚</span> Gallery
+          </button>
+          <button class="btn btn-secondary" id="btn-editor">
+            <span>🗺️</span> Chunk Editor
+          </button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Gallery Modal -->
+    <div id="gallery-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>🌌 World Gallery</h2>
+          <button class="modal-close">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="gallery-grid" class="gallery-grid">
+            <!-- Gallery items will be inserted here -->
+            <div class="gallery-empty">
+              <span class="empty-icon">🪐</span>
+              <p>No worlds saved yet</p>
+              <p class="empty-hint">Create your first world to see it here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New World Modal -->
+    <div id="new-world-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>✨ Create New World</h2>
+          <button class="modal-close">×</button>
+        </div>
+        <div class="modal-body">
+          <!-- Prompt Input -->
+          <div class="form-group">
+            <label for="world-prompt">Describe your world</label>
+            <textarea 
+              id="world-prompt" 
+              placeholder="A mystical forest with glowing mushrooms and ancient trees..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <!-- Image Upload -->
+          <div class="form-group">
+            <label>Or upload an image</label>
+            <div class="upload-zone" id="upload-zone">
+              <div class="upload-icon">🖼️</div>
+              <p>Drag & drop an image here</p>
+              <p class="upload-hint">or click to browse</p>
+              <input type="file" id="image-upload" accept="image/*" hidden>
+            </div>
+            <div id="upload-preview" class="upload-preview hidden">
+              <img id="preview-image" alt="Preview">
+              <button class="remove-upload" id="remove-upload">×</button>
+            </div>
+          </div>
+
+          <!-- World Name -->
+          <div class="form-group">
+            <label for="world-name">World Name</label>
+            <input type="text" id="world-name" placeholder="My Awesome World">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary modal-cancel">Cancel</button>
+          <button class="btn btn-primary" id="create-world-btn">
+            <span>🚀</span> Generate World
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portal Prompt Modal -->
+    <div id="portal-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>🌀 Portal Discovered</h2>
+          <button class="modal-close">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="portal-intro">You've found a portal to a new realm. What lies beyond?</p>
+
+          <div class="form-group">
+            <label for="portal-prompt">Describe what's through the portal</label>
+            <textarea
+              id="portal-prompt"
+              placeholder="A crystal cavern with bioluminescent fungi..."
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="portal-options">
+            <label class="checkbox-option">
+              <input type="checkbox" id="portal-continue-theme" checked>
+              <span>Continue from current world theme</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary modal-cancel">Cancel</button>
+          <button class="btn btn-primary" id="enter-portal-btn">
+            <span>🚀</span> Enter Portal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="api-key-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>🔑 World Labs API Key</h2>
+          <button class="modal-close" id="close-api-key-modal">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="api-info">
+            Enter your World Labs API key to start generating worlds.
+            <a href="https://platform.worldlabs.ai/api-keys" target="_blank">Get your key here →</a>
+          </p>
+          <div class="form-group">
+            <label for="api-key-input">API Key</label>
+            <input 
+              type="password" 
+              id="api-key-input" 
+              placeholder="WLT-..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="save-api-key">
+            <span>💾</span> Save & Continue
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

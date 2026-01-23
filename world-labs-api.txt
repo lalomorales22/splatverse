@@ -1,0 +1,4264 @@
+# Quickstart
+
+> Learn how to use the World API
+
+## Quickstart
+
+<Steps>
+  <Step title="Get an API key">
+    <Steps>
+      <Step>
+        Sign in to the [World Labs Platform](https://platform.worldlabs.ai) with your Marble account.
+
+        If you don't have a Marble account, you'll be prompted to create one.
+      </Step>
+
+      <Step>
+        Visit the [billing page](https://platform.worldlabs.ai/billing).
+
+        Add a payment method to your account and then purchase some credits to get started.
+      </Step>
+
+      <Step>
+        Generate an API key from the [API keys page](https://platform.worldlabs.ai/api-keys).
+
+        <Warning>
+          Save your API key in a secure location and never share it with anyone.
+        </Warning>
+      </Step>
+    </Steps>
+  </Step>
+
+  <Step title="Create your first world">
+    To verify your development setup is working, we recommend creating a world from only a text prompt.
+
+    You can also create a world from an image, multiple images of the same scene, or a video.
+
+    <Note>
+      Iterate more quickly with `Marble 0.1-mini` (equivalent to Draft in Marble).
+
+      This example uses `Marble 0.1-plus` by default for best quality. If you’re iterating or debugging, you can use `Marble 0.1-mini` for much faster (30-45s) and cheaper generations.
+
+      To use it, add `"model": "Marble 0.1-mini"` to your request body.
+    </Note>
+
+    <Tabs>
+      <Tab title="Text input">
+        <Steps>
+          <Step>
+            Make a `POST` request to the [`/marble/v1/worlds:generate`](/api/reference/worlds/generate) endpoint.
+
+            <CodeGroup dropdown>
+              ```bash Request theme={null}
+              curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                -H 'Content-Type: application/json' \
+                -H 'WLT-Api-Key: YOUR_API_KEY' \
+                -d '{
+                  "display_name": "Mystical Forest",
+                  "world_prompt": {
+                    "type": "text",
+                    "text_prompt": "A mystical forest with glowing mushrooms"
+                  }
+                }'
+              ```
+
+              ```javascript Request theme={null}
+              const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'WLT-Api-Key': 'YOUR_API_KEY'
+                },
+                body: JSON.stringify({
+                  display_name: 'Mystical Forest',
+                  world_prompt: {
+                    type: 'text',
+                    text_prompt: 'A mystical forest with glowing mushrooms'
+                  }
+                })
+              });
+
+              const data = await response.json();
+
+              console.log(data);
+              ```
+
+              ```python Request theme={null}
+              import requests
+
+              url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+              payload = {
+                  "display_name": "Mystical Forest",
+                  "world_prompt": {
+                      "type": "text",
+                      "text_prompt": "A mystical forest with glowing mushrooms"
+                  }
+              }
+              headers = {
+                  "WLT-Api-Key": "YOUR_API_KEY",
+                  "Content-Type": "application/json"
+              }
+
+              response = requests.post(url, json=payload, headers=headers)
+
+              print(response.text)
+              ```
+            </CodeGroup>
+
+            This will return an Operation object.
+
+            <CodeGroup>
+              ```json Response theme={null}
+              {
+                "operation_id": "20bffbb1-4ba7-453f-a116-93eaw1a6843e",
+                "created_at": "2025-01-15T10:30:00Z",
+                "updated_at": "2025-01-15T10:30:00Z",
+                "expires_at": "2025-01-15T11:30:00Z",
+                "done": false,
+                "error": null,
+                "metadata": null,
+                "response": null
+              }
+              ```
+            </CodeGroup>
+          </Step>
+
+          <Step>
+            Poll the [`/marble/v1/operations/{operation_id}`](/api/reference/operations/get) endpoint until the operation is done.
+
+            <CodeGroup>
+              ```bash Request theme={null}
+              curl -X GET 'https://api.worldlabs.ai/marble/v1/operations/20bffbb1-4ba7-453f-a116-93eaw1a6843e' \
+                -H 'WLT-Api-Key: YOUR_API_KEY'
+              ```
+
+              ```javascript Request theme={null}
+              const response = await fetch('https://api.worldlabs.ai/marble/v1/operations/20bffbb1-4ba7-453f-a116-93eaw1a6843e', {
+                method: 'GET',
+                headers: {
+                  'WLT-Api-Key': 'YOUR_API_KEY'
+                }
+              });
+
+              const data = await response.json();
+
+              console.log(data);
+              ```
+
+              ```python Request theme={null}
+              import requests
+
+              url = "https://api.worldlabs.ai/marble/v1/operations/20bffbb1-4ba7-453f-a116-93eaw1a6843e"
+
+              headers = {
+                  "WLT-Api-Key": "YOUR_API_KEY"
+              }
+
+              response = requests.get(url, headers=headers)
+
+              print(response.text)
+              ```
+            </CodeGroup>
+
+            This will return an Operation object. If the operation is not done, it will return a `200` status code and the Operation object will have a `done` field set to `false`:
+
+            <CodeGroup>
+              ```json Response theme={null}
+              {
+                "operation_id": "20bffbb1-4ba7-453f-a116-93eaw1a6843e",
+                "created_at": "2025-01-15T10:30:00Z",
+                "updated_at": "2025-01-15T10:30:00Z",
+                "expires_at": "2025-01-15T11:30:00Z",
+                "done": false,
+                "error": null,
+                "metadata": {
+                  "progress": { "status": "IN_PROGRESS", "description": "World generation in progress" },
+                  "world_id": "dc2c65e4-68d3-4210-a01e-7a54cc9ded2a"
+                },
+                "response": null
+              }
+              ```
+            </CodeGroup>
+
+            World generation should take **about 5 minutes** to complete. Once the world is generated, the `done` field will be set to `true` and the `response` field will contain the generated World:
+
+            <CodeGroup>
+              ```json Response theme={null}
+              {
+                "operation_id": "20bffbb1-4ba7-453f-a116-93eab1a6843e",
+                "created_at": "2025-01-15T10:30:00Z",
+                "updated_at": "2025-01-15T10:35:00Z",
+                "expires_at": "2025-01-15T11:30:00Z",
+                "done": true,
+                "error": null,
+                "metadata": {
+                  "progress": {
+                    "status": "SUCCEEDED",
+                    "description": "World generation completed successfully"
+                  },
+                  "world_id": "dc2c65e4-68d3-4210-a01e-7a54cc9ded2a"
+                },
+                "response": {
+                  "id": "dc2c65e4-68d3-4210-a01e-7a54cc9ded2a",
+                  "display_name": "",
+                  "tags": null,
+                  "world_marble_url": "https://marble.worldlabs.ai/world/dc2c65e4-68d3-4210-a01e-7a54cc9ded2a",
+                  "assets": {
+                    "caption": "The scene is a fantastical forest...",
+                    "thumbnail_url": "<thumbnail_url>",
+                    "splats": {
+                      "spz_urls": {
+                        "500k": "<500k_spz_url>",
+                        "100k": "<100k_spz_url>",
+                        "full_res": "<full_res_spz_url>"
+                      }
+                    },
+                    "mesh": {
+                      "collider_mesh_url": "<collider_mesh_url>"
+                    },
+                    "imagery": {
+                      "pano_url": "<pano_url>"
+                    }
+                  },
+                  "created_at": null,
+                  "updated_at": null,
+                  "permission": null,
+                  "world_prompt": null,
+                  "model": null
+                }
+              }
+              ```
+            </CodeGroup>
+
+            <Note>
+              The `response` field contains a snapshot of the World at the time the operation completed. This allows you to access the generated assets without making a separate API call. Note that some fields like `display_name`, `created_at`, `updated_at`, `world_prompt`, and `model` may be empty or null in this snapshot. Use the [`GET /marble/v1/worlds/{world_id}`](/api/reference/worlds/get) endpoint to fetch the complete, up-to-date world.
+            </Note>
+
+            You can view the generated world in Marble at `https://marble.worldlabs.ai/world/{world_id}`.
+          </Step>
+
+          <Step title="(Optional) Get the latest world">
+            If you need to fetch the most up-to-date version of the world later, use the `world_id` to retrieve it.
+
+            <CodeGroup dropdown>
+              ```bash Request theme={null}
+              curl -X GET 'https://api.worldlabs.ai/marble/v1/worlds/dc2c65e4-68d3-4210-a01e-7a54cc9ded2a' \
+                -H 'WLT-Api-Key: YOUR_API_KEY'
+              ```
+
+              ```javascript Request theme={null}
+              const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds/dc2c65e4-68d3-4210-a01e-7a54cc9ded2a', {
+                method: 'GET',
+                headers: {
+                  'WLT-Api-Key': 'YOUR_API_KEY'
+                }
+              });
+
+              const data = await response.json();
+
+              console.log(data);
+              ```
+
+              ```python Request theme={null}
+              import requests
+
+              url = "https://api.worldlabs.ai/marble/v1/worlds/dc2c65e4-68d3-4210-a01e-7a54cc9ded2a"
+
+              headers = {
+                  "WLT-Api-Key": "YOUR_API_KEY"
+              }
+
+              response = requests.get(url, headers=headers)
+
+              print(response.text)
+              ```
+            </CodeGroup>
+
+            This returns the latest version of the world:
+
+            <CodeGroup>
+              ```json Response theme={null}
+              {
+                "world": {
+                  "id": "dc2c65e4-68d3-4210-a01e-7a54cc9ded2a",
+                  "display_name": "Mystical Forest",
+                  "tags": null,
+                  "world_marble_url": "https://marble.worldlabs.ai/world/dc2c65e4-68d3-4210-a01e-7a54cc9ded2a",
+                  "assets": {
+                    "caption": "The scene is a fantastical forest...",
+                    "thumbnail_url": "<thumbnail_url>",
+                    "splats": {
+                      "spz_urls": {
+                        "500k": "<500k_spz_url>",
+                        "full_res": "<full_res_spz_url>",
+                        "100k": "<100k_spz_url>"
+                      }
+                    },
+                    "mesh": {
+                      "collider_mesh_url": "<collider_mesh_url>"
+                    },
+                    "imagery": {
+                      "pano_url": "<pano_url>"
+                    }
+                  },
+                  "created_at": "2025-01-15T10:30:00Z",
+                  "updated_at": "2025-01-15T10:35:00Z",
+                  "permission": null,
+                  "world_prompt": {
+                    "type": "text",
+                    "text_prompt": "The scene is a fantastical forest..."
+                  },
+                  "model": "Marble 0.1-plus"
+                }
+              }
+              ```
+            </CodeGroup>
+
+            The world object includes:
+
+            * `assets.splats.spz_urls`: 3D Gaussian splat files in SPZ format (100k, 500k, and full resolution)
+            * `assets.mesh.collider_mesh_url`: Collider mesh in GLB format
+            * `assets.imagery.pano_url`: Panorama image
+            * `assets.caption`: AI-generated description of the world
+            * `assets.thumbnail_url`: Thumbnail image for the world
+            * `world_prompt`: The prompt used to generate the world (may be recaptioned)
+            * `model`: The model used for generation
+          </Step>
+        </Steps>
+      </Tab>
+
+      <Tab title="Image input">
+        You can create a world from a single image using either a public URL or by uploading a local file.
+
+        Recommended image formats: `jpg`, `jpeg`, `png`, `webp`.
+
+        <Tabs>
+          <Tab title="From URL">
+            If your image is already hosted at a public URL, you can reference it directly.
+
+            <Steps>
+              <Step>
+                Make a `POST` request to the [`/marble/v1/worlds:generate`](/api/reference/worlds/generate) endpoint with your image URL.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Image World",
+                      "world_prompt": {
+                        "type": "image",
+                        "image_prompt": {
+                          "source": "uri",
+                          "uri": "https://example.com/my-image.jpg"
+                        },
+                        "text_prompt": "A beautiful landscape"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Image World',
+                      world_prompt: {
+                        type: 'image',
+                        image_prompt: {
+                          source: 'uri',
+                          uri: 'https://example.com/my-image.jpg'
+                        },
+                        text_prompt: 'A beautiful landscape'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Image World",
+                      "world_prompt": {
+                          "type": "image",
+                          "image_prompt": {
+                              "source": "uri",
+                              "uri": "https://example.com/my-image.jpg"
+                          },
+                          "text_prompt": "A beautiful landscape"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+
+          <Tab title="From local file">
+            To use a local image file, first upload it as a media asset, then reference it in your generation request.
+
+            <Steps>
+              <Step title="Prepare the upload">
+                Make a `POST` request to [`/marble/v1/media-assets:prepare_upload`](/api/reference/media-assets/prepare-upload) to get a signed upload URL.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "file_name": "my-image.jpg",
+                      "kind": "image",
+                      "extension": "jpg"
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      file_name: 'my-image.jpg',
+                      kind: 'image',
+                      extension: 'jpg'
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload"
+
+                  payload = {
+                      "file_name": "my-image.jpg",
+                      "kind": "image",
+                      "extension": "jpg"
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns the media asset and upload information:
+
+                <CodeGroup>
+                  ```json Response theme={null}
+                  {
+                    "media_asset": {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "file_name": "my-image.jpg",
+                      "kind": "image",
+                      "extension": "jpg",
+                      "created_at": "2025-01-15T10:30:00Z",
+                      "updated_at": null,
+                      "metadata": null
+                    },
+                    "upload_info": {
+                      "upload_url": "<signed_upload_url>",
+                      "upload_method": "PUT",
+                      "required_headers": {
+                        "x-goog-content-length-range": "0,1048576000"
+                      }
+                    }
+                  }
+                  ```
+                </CodeGroup>
+              </Step>
+
+              <Step title="Upload the file">
+                Upload your image to the signed URL using the method and headers from the response.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X PUT '<signed_upload_url>' \
+                    -H 'x-goog-content-length-range: 0,1048576000' \
+                    --data-binary '@/path/to/my-image.jpg'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const fs = require('fs');
+
+                  const imageBuffer = fs.readFileSync('/path/to/my-image.jpg');
+
+                  await fetch('<signed_upload_url>', {
+                    method: 'PUT',
+                    headers: upload_info.required_headers,
+                    body: imageBuffer
+                  });
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  with open('/path/to/my-image.jpg', 'rb') as f:
+                      image_data = f.read()
+
+                  requests.put(
+                      '<signed_upload_url>',
+                      headers=upload_info['required_headers'],
+                      data=image_data
+                  )
+                  ```
+                </CodeGroup>
+              </Step>
+
+              <Step title="Generate the world">
+                Use the `media_asset_id` from Step 1 to generate a world.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Image World",
+                      "world_prompt": {
+                        "type": "image",
+                        "image_prompt": {
+                          "source": "media_asset",
+                          "media_asset_id": "550e8400-e29b-41d4-a716-446655440000"
+                        },
+                        "text_prompt": "A beautiful landscape"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Image World',
+                      world_prompt: {
+                        type: 'image',
+                        image_prompt: {
+                          source: 'media_asset',
+                          media_asset_id: '550e8400-e29b-41d4-a716-446655440000'
+                        },
+                        text_prompt: 'A beautiful landscape'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Image World",
+                      "world_prompt": {
+                          "type": "image",
+                          "image_prompt": {
+                              "source": "media_asset",
+                              "media_asset_id": "550e8400-e29b-41d4-a716-446655440000"
+                          },
+                          "text_prompt": "A beautiful landscape"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+        </Tabs>
+
+        <Note>
+          The `text_prompt` field is optional. If omitted, a caption will be automatically generated from your image.
+        </Note>
+
+        <Note>
+          Set `is_pano: true` in the `image_prompt` if your input image is a panorama.
+        </Note>
+      </Tab>
+
+      <Tab title="Multi-image input">
+        You can create a world from multiple images of the same scene, each with an optional azimuth (horizontal angle in degrees).
+
+        Recommended image formats: `jpg`, `jpeg`, `png`, `webp`.
+
+        <Tabs>
+          <Tab title="From URLs">
+            If your images are already hosted at public URLs, you can reference them directly.
+
+            <Steps>
+              <Step>
+                Make a `POST` request to the [`/marble/v1/worlds:generate`](/api/reference/worlds/generate) endpoint with your image URLs and their azimuth positions.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Multi-Image World",
+                      "world_prompt": {
+                        "type": "multi-image",
+                        "multi_image_prompt": [
+                          {
+                            "azimuth": 0,
+                            "content": {
+                              "source": "uri",
+                              "uri": "https://example.com/front.jpg"
+                            }
+                          },
+                          {
+                            "azimuth": 180,
+                            "content": {
+                              "source": "uri",
+                              "uri": "https://example.com/back.jpg"
+                            }
+                          }
+                        ],
+                        "text_prompt": "A cozy living room"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Multi-Image World',
+                      world_prompt: {
+                        type: 'multi-image',
+                        multi_image_prompt: [
+                          {
+                            azimuth: 0,
+                            content: {
+                              source: 'uri',
+                              uri: 'https://example.com/front.jpg'
+                            }
+                          },
+                          {
+                            azimuth: 180,
+                            content: {
+                              source: 'uri',
+                              uri: 'https://example.com/back.jpg'
+                            }
+                          }
+                        ],
+                        text_prompt: 'A cozy living room'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Multi-Image World",
+                      "world_prompt": {
+                          "type": "multi-image",
+                          "multi_image_prompt": [
+                              {
+                                  "azimuth": 0,
+                                  "content": {
+                                      "source": "uri",
+                                      "uri": "https://example.com/front.jpg"
+                                  }
+                              },
+                              {
+                                  "azimuth": 180,
+                                  "content": {
+                                      "source": "uri",
+                                      "uri": "https://example.com/back.jpg"
+                                  }
+                              }
+                          ],
+                          "text_prompt": "A cozy living room"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+
+          <Tab title="From local files">
+            To use local image files, first upload each as a media asset, then reference them in your generation request.
+
+            <Steps>
+              <Step title="Prepare and upload each image">
+                For each image, prepare the upload and upload the file as shown in the [image input example](#from-local-file).
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  # Prepare upload for first image
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "file_name": "front.jpg",
+                      "kind": "image",
+                      "extension": "jpg"
+                    }'
+
+                  # Upload the file to the returned upload_url
+                  curl -X PUT '<upload_url>' \
+                    -H 'Content-Type: image/jpeg' \
+                    --data-binary '@/path/to/front.jpg'
+
+                  # Repeat for each additional image
+                  ```
+
+                  ```javascript Request theme={null}
+                  const fs = require('fs');
+
+                  async function uploadImage(filePath, fileName) {
+                    // Prepare upload
+                    const prepareResponse = await fetch('https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'WLT-Api-Key': 'YOUR_API_KEY'
+                      },
+                      body: JSON.stringify({
+                        file_name: fileName,
+                        kind: 'image',
+                        extension: 'jpg'
+                      })
+                    });
+
+                    const { media_asset, upload_info } = await prepareResponse.json();
+
+                    // Upload file
+                    const imageBuffer = fs.readFileSync(filePath);
+                    await fetch(upload_info.upload_url, {
+                      method: 'PUT',
+                      headers: upload_info.required_headers,
+                      body: imageBuffer
+                    });
+
+                    return media_asset.id;
+                  }
+
+                  const frontId = await uploadImage('/path/to/front.jpg', 'front.jpg');
+                  const backId = await uploadImage('/path/to/back.jpg', 'back.jpg');
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  def upload_image(file_path, file_name):
+                      # Prepare upload
+                      prepare_response = requests.post(
+                          'https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload',
+                          headers={
+                              'WLT-Api-Key': 'YOUR_API_KEY',
+                              'Content-Type': 'application/json'
+                          },
+                          json={
+                              'file_name': file_name,
+                              'kind': 'image',
+                              'extension': 'jpg'
+                          }
+                      )
+
+                      data = prepare_response.json()
+                      media_asset = data['media_asset']
+                      upload_info = data['upload_info']
+
+                      # Upload file
+                      with open(file_path, 'rb') as f:
+                          requests.put(
+                              upload_info['upload_url'],
+                              headers=upload_info['required_headers'],
+                              data=f.read()
+                          )
+
+                      return media_asset['id']
+
+                  front_id = upload_image('/path/to/front.jpg', 'front.jpg')
+                  back_id = upload_image('/path/to/back.jpg', 'back.jpg')
+                  ```
+                </CodeGroup>
+              </Step>
+
+              <Step title="Generate the world">
+                Use the media asset IDs to generate a world.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Multi-Image World",
+                      "world_prompt": {
+                        "type": "multi-image",
+                        "multi_image_prompt": [
+                          {
+                            "azimuth": 0,
+                            "content": {
+                              "source": "media_asset",
+                              "media_asset_id": "<front_image_id>"
+                            }
+                          },
+                          {
+                            "azimuth": 180,
+                            "content": {
+                              "source": "media_asset",
+                              "media_asset_id": "<back_image_id>"
+                            }
+                          }
+                        ],
+                        "text_prompt": "A cozy living room"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Multi-Image World',
+                      world_prompt: {
+                        type: 'multi-image',
+                        multi_image_prompt: [
+                          {
+                            azimuth: 0,
+                            content: {
+                              source: 'media_asset',
+                              media_asset_id: frontId
+                            }
+                          },
+                          {
+                            azimuth: 180,
+                            content: {
+                              source: 'media_asset',
+                              media_asset_id: backId
+                            }
+                          }
+                        ],
+                        text_prompt: 'A cozy living room'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Multi-Image World",
+                      "world_prompt": {
+                          "type": "multi-image",
+                          "multi_image_prompt": [
+                              {
+                                  "azimuth": 0,
+                                  "content": {
+                                      "source": "media_asset",
+                                      "media_asset_id": front_id
+                                  }
+                              },
+                              {
+                                  "azimuth": 180,
+                                  "content": {
+                                      "source": "media_asset",
+                                      "media_asset_id": back_id
+                                  }
+                              }
+                          ],
+                          "text_prompt": "A cozy living room"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+        </Tabs>
+
+        <Note>
+          The `azimuth` field specifies the horizontal angle (in degrees) where the image was taken. Use `0` for front, `90` for right, `180` for back, `270` for left.
+        </Note>
+
+        <Note>
+          The `text_prompt` field is optional. If omitted, a caption will be automatically generated.
+        </Note>
+      </Tab>
+
+      <Tab title="Video input">
+        You can create a world from a video using either a public URL or by uploading a local file.
+
+        Recommended video formats: `mp4`, `mov`, `mkv`.
+
+        <Tabs>
+          <Tab title="From URL">
+            If your video is already hosted at a public URL, you can reference it directly.
+
+            <Steps>
+              <Step>
+                Make a `POST` request to the [`/marble/v1/worlds:generate`](/api/reference/worlds/generate) endpoint with your video URL.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Video World",
+                      "world_prompt": {
+                        "type": "video",
+                        "video_prompt": {
+                          "source": "uri",
+                          "uri": "https://example.com/my-video.mp4"
+                        },
+                        "text_prompt": "A scenic mountain landscape"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Video World',
+                      world_prompt: {
+                        type: 'video',
+                        video_prompt: {
+                          source: 'uri',
+                          uri: 'https://example.com/my-video.mp4'
+                        },
+                        text_prompt: 'A scenic mountain landscape'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Video World",
+                      "world_prompt": {
+                          "type": "video",
+                          "video_prompt": {
+                              "source": "uri",
+                              "uri": "https://example.com/my-video.mp4"
+                          },
+                          "text_prompt": "A scenic mountain landscape"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+
+          <Tab title="From local file">
+            To use a local video file, first upload it as a media asset, then reference it in your generation request.
+
+            <Steps>
+              <Step title="Prepare the upload">
+                Make a `POST` request to [`/marble/v1/media-assets:prepare_upload`](/api/reference/media-assets/prepare-upload) to get a signed upload URL.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "file_name": "my-video.mp4",
+                      "kind": "video",
+                      "extension": "mp4"
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      file_name: 'my-video.mp4',
+                      kind: 'video',
+                      extension: 'mp4'
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/media-assets:prepare_upload"
+
+                  payload = {
+                      "file_name": "my-video.mp4",
+                      "kind": "video",
+                      "extension": "mp4"
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns the media asset and upload information:
+
+                <CodeGroup>
+                  ```json Response theme={null}
+                  {
+                    "media_asset": {
+                      "id": "550e8400-e29b-41d4-a716-446655440000",
+                      "file_name": "my-video.mp4",
+                      "kind": "video",
+                      "extension": "mp4",
+                      "created_at": "2025-01-15T10:30:00Z",
+                      "updated_at": null,
+                      "metadata": null
+                    },
+                    "upload_info": {
+                      "upload_url": "<signed_upload_url>",
+                      "upload_method": "PUT",
+                      "required_headers": {
+                        "x-goog-content-length-range": "0,1048576000"
+                      }
+                    }
+                  }
+                  ```
+                </CodeGroup>
+              </Step>
+
+              <Step title="Upload the file">
+                Upload your video to the signed URL using the method and headers from the response.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X PUT '<signed_upload_url>' \
+                    -H 'x-goog-content-length-range: 0,1048576000' \
+                    --data-binary '@/path/to/my-video.mp4'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const fs = require('fs');
+
+                  const videoBuffer = fs.readFileSync('/path/to/my-video.mp4');
+
+                  await fetch('<signed_upload_url>', {
+                    method: 'PUT',
+                    headers: upload_info.required_headers,
+                    body: videoBuffer
+                  });
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  with open('/path/to/my-video.mp4', 'rb') as f:
+                      video_data = f.read()
+
+                  requests.put(
+                      '<signed_upload_url>',
+                      headers=upload_info['required_headers'],
+                      data=video_data
+                  )
+                  ```
+                </CodeGroup>
+              </Step>
+
+              <Step title="Generate the world">
+                Use the `media_asset_id` from Step 1 to generate a world.
+
+                <CodeGroup dropdown>
+                  ```bash Request theme={null}
+                  curl -X POST 'https://api.worldlabs.ai/marble/v1/worlds:generate' \
+                    -H 'Content-Type: application/json' \
+                    -H 'WLT-Api-Key: YOUR_API_KEY' \
+                    -d '{
+                      "display_name": "My Video World",
+                      "world_prompt": {
+                        "type": "video",
+                        "video_prompt": {
+                          "source": "media_asset",
+                          "media_asset_id": "550e8400-e29b-41d4-a716-446655440000"
+                        },
+                        "text_prompt": "A scenic mountain landscape"
+                      }
+                    }'
+                  ```
+
+                  ```javascript Request theme={null}
+                  const response = await fetch('https://api.worldlabs.ai/marble/v1/worlds:generate', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'WLT-Api-Key': 'YOUR_API_KEY'
+                    },
+                    body: JSON.stringify({
+                      display_name: 'My Video World',
+                      world_prompt: {
+                        type: 'video',
+                        video_prompt: {
+                          source: 'media_asset',
+                          media_asset_id: '550e8400-e29b-41d4-a716-446655440000'
+                        },
+                        text_prompt: 'A scenic mountain landscape'
+                      }
+                    })
+                  });
+
+                  const data = await response.json();
+                  console.log(data);
+                  ```
+
+                  ```python Request theme={null}
+                  import requests
+
+                  url = "https://api.worldlabs.ai/marble/v1/worlds:generate"
+
+                  payload = {
+                      "display_name": "My Video World",
+                      "world_prompt": {
+                          "type": "video",
+                          "video_prompt": {
+                              "source": "media_asset",
+                              "media_asset_id": "550e8400-e29b-41d4-a716-446655440000"
+                          },
+                          "text_prompt": "A scenic mountain landscape"
+                      }
+                  }
+                  headers = {
+                      "WLT-Api-Key": "YOUR_API_KEY",
+                      "Content-Type": "application/json"
+                  }
+
+                  response = requests.post(url, json=payload, headers=headers)
+                  print(response.text)
+                  ```
+                </CodeGroup>
+
+                This returns an Operation object. Poll the operation as shown in the text input example until `done` is `true`. The completed operation's `response` field will contain the generated World.
+              </Step>
+            </Steps>
+          </Tab>
+        </Tabs>
+
+        <Note>
+          The `text_prompt` field is optional. If omitted, a caption will be automatically generated from your video.
+        </Note>
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Getting Started with Spark (spark.js) 
+Quick Start
+Copy and paste code below in an index.html file or remix in the Web Playground
+
+
+<style> body {margin: 0;} </style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.178.0/three.module.js",
+      "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/0.1.10/spark.module.js"
+    }
+  }
+</script>
+<script type="module">
+  import * as THREE from "three";
+  import { SplatMesh } from "@sparkjsdev/spark";
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement)
+
+  const splatURL = "https://sparkjs.dev/assets/splats/butterfly.spz";
+  const butterfly = new SplatMesh({ url: splatURL });
+  butterfly.quaternion.set(1, 0, 0, 0);
+  butterfly.position.set(0, 0, -3);
+  scene.add(butterfly);
+
+  renderer.setAnimationLoop(function animate(time) {
+    renderer.render(scene, camera);
+    butterfly.rotation.y += 0.01;
+  });
+</script>
+Install with NPM
+
+npm install @sparkjsdev/spark
+Develop and contribute to Spark
+Build Spark (It requires Rust installed in your machine)
+
+
+npm install
+npm run dev
+This will run a Web server at http://localhost:8080/ with the examples.
+
+
+
+
+
+
+
+Getting Started
+Quick Start
+Copy and paste code below in an index.html file or remix in the Web Playground
+
+
+<style> body {margin: 0;} </style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.178.0/three.module.js",
+      "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/0.1.10/spark.module.js"
+    }
+  }
+</script>
+<script type="module">
+  import * as THREE from "three";
+  import { SplatMesh } from "@sparkjsdev/spark";
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement)
+
+  const splatURL = "https://sparkjs.dev/assets/splats/butterfly.spz";
+  const butterfly = new SplatMesh({ url: splatURL });
+  butterfly.quaternion.set(1, 0, 0, 0);
+  butterfly.position.set(0, 0, -3);
+  scene.add(butterfly);
+
+  renderer.setAnimationLoop(function animate(time) {
+    renderer.render(scene, camera);
+    butterfly.rotation.y += 0.01;
+  });
+</script>
+Install with NPM
+
+npm install @sparkjsdev/spark
+Develop and contribute to Spark
+Build Spark (It requires Rust installed in your machine)
+
+
+npm install
+npm run dev
+This will run a Web server at http://localhost:8080/ with the examples.
+
+
+
+
+
+
+
+
+
+# Prepare media asset upload
+
+> Prepare a media asset upload for use in world generation.
+
+This API endpoint creates a media asset record and returns a signed upload URL.
+Use this workflow to upload images or videos that you want to reference in world
+generation requests.
+
+## Workflow
+
+1. **Prepare Upload** (this endpoint): Get a `media_asset_id` and `upload_url`
+2. **Upload File**: Use the signed URL to upload your file
+3. **Generate World**: Reference the `media_asset_id` in `/worlds:generate` with
+   source type "media_asset"
+
+## Request Parameters
+
+- `file_name`: Your file's name (e.g., "landscape.jpg")
+- `extension`: File extension without dot (e.g., "jpg", "png", "mp4")
+- `kind`: Either "image" or "video"
+- `metadata`: Optional custom metadata object
+
+## Response
+
+Returns a `MediaAssetPrepareUploadResponse` containing:
+
+- `media_asset`: Object with `media_asset_id` (use this in world generation)
+- `upload_info`: Object with `upload_url`, `required_headers`, and `curl_example`
+
+## Uploading Your File
+
+Use the returned `upload_url` and `required_headers` to upload your file:
+
+```bash
+curl --request PUT \
+  --url <upload_url> \
+  --header "Content-Type: <content-type>" \
+  --header "<header-name>: <header-value>" \
+  --upload-file /path/to/your/file
+```
+
+Replace:
+- `<upload_url>`: The `upload_url` from the response
+- `<content-type>`: MIME type (e.g., `image/png`, `image/jpeg`, `video/mp4`)
+- `<header-name>: <header-value>`: Each header from `required_headers`
+- `/path/to/your/file`: Path to your local file
+
+## Example Usage in World Generation
+
+After uploading, use the `media_asset_id` in a world generation request:
+
+```json
+{
+  "world_prompt": {
+    "type": "image",
+    "image_prompt": {
+      "source": "media_asset",
+      "media_asset_id": "<your-media-asset-id>"
+    }
+  }
+}
+```
+
+
+
+## OpenAPI
+
+````yaml POST /marble/v1/media-assets:prepare_upload
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/media-assets:prepare_upload:
+    post:
+      summary: Prepare a media asset upload
+      description: >-
+        Prepare a media asset upload for use in world generation.
+
+
+        This API endpoint creates a media asset record and returns a signed
+        upload URL.
+
+        Use this workflow to upload images or videos that you want to reference
+        in world
+
+        generation requests.
+
+
+        ## Workflow
+
+
+        1. **Prepare Upload** (this endpoint): Get a `media_asset_id` and
+        `upload_url`
+
+        2. **Upload File**: Use the signed URL to upload your file
+
+        3. **Generate World**: Reference the `media_asset_id` in
+        `/worlds:generate` with
+           source type "media_asset"
+
+        ## Request Parameters
+
+
+        - `file_name`: Your file's name (e.g., "landscape.jpg")
+
+        - `extension`: File extension without dot (e.g., "jpg", "png", "mp4")
+
+        - `kind`: Either "image" or "video"
+
+        - `metadata`: Optional custom metadata object
+
+
+        ## Response
+
+
+        Returns a `MediaAssetPrepareUploadResponse` containing:
+
+
+        - `media_asset`: Object with `media_asset_id` (use this in world
+        generation)
+
+        - `upload_info`: Object with `upload_url`, `required_headers`, and
+        `curl_example`
+
+
+        ## Uploading Your File
+
+
+        Use the returned `upload_url` and `required_headers` to upload your
+        file:
+
+
+        ```bash
+
+        curl --request PUT \
+          --url <upload_url> \
+          --header "Content-Type: <content-type>" \
+          --header "<header-name>: <header-value>" \
+          --upload-file /path/to/your/file
+        ```
+
+
+        Replace:
+
+        - `<upload_url>`: The `upload_url` from the response
+
+        - `<content-type>`: MIME type (e.g., `image/png`, `image/jpeg`,
+        `video/mp4`)
+
+        - `<header-name>: <header-value>`: Each header from `required_headers`
+
+        - `/path/to/your/file`: Path to your local file
+
+
+        ## Example Usage in World Generation
+
+
+        After uploading, use the `media_asset_id` in a world generation request:
+
+
+        ```json
+
+        {
+          "world_prompt": {
+            "type": "image",
+            "image_prompt": {
+              "source": "media_asset",
+              "media_asset_id": "<your-media-asset-id>"
+            }
+          }
+        }
+
+        ```
+      operationId: prepare_media_asset_upload_marble_v1_media_assets_prepare_upload_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaAssetPrepareUploadRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaAssetPrepareUploadResponse'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    MediaAssetPrepareUploadRequest:
+      description: Request to prepare a media asset upload.
+      properties:
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - mp4
+            - png
+            - jpg
+          title: Extension
+        file_name:
+          description: File name
+          title: File Name
+          type: string
+        kind:
+          $ref: '#/components/schemas/MediaAssetKind'
+          description: High-level media type
+          examples:
+            - image
+            - video
+        metadata:
+          anyOf:
+            - type: object
+            - type: 'null'
+          description: Optional application-specific metadata
+          title: Metadata
+      required:
+        - file_name
+        - kind
+      title: MediaAssetPrepareUploadRequest
+      type: object
+    MediaAssetPrepareUploadResponse:
+      description: Response from preparing a media asset upload.
+      properties:
+        media_asset:
+          $ref: '#/components/schemas/MediaAsset'
+          description: The created media asset
+        upload_info:
+          $ref: '#/components/schemas/UploadUrlInfo'
+          description: Upload URL information
+      required:
+        - media_asset
+        - upload_info
+      title: MediaAssetPrepareUploadResponse
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    MediaAssetKind:
+      description: High-level media asset type.
+      enum:
+        - image
+        - video
+      title: MediaAssetKind
+      type: string
+    MediaAsset:
+      description: |-
+        A user-uploaded media asset stored in managed storage.
+
+        MediaAssets can be images, videos, or binary blobs that are used
+        as input to world generation.
+      properties:
+        created_at:
+          description: Creation timestamp
+          format: date-time
+          title: Created At
+          type: string
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - mp4
+            - png
+            - jpg
+          title: Extension
+        file_name:
+          description: File name
+          title: File Name
+          type: string
+        kind:
+          $ref: '#/components/schemas/MediaAssetKind'
+          description: High-level media type
+          examples:
+            - image
+            - video
+        media_asset_id:
+          description: Server-generated media asset identifier
+          title: Media Asset Id
+          type: string
+        metadata:
+          anyOf:
+            - type: object
+            - type: 'null'
+          description: Optional application-specific metadata
+          title: Metadata
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+      required:
+        - media_asset_id
+        - file_name
+        - kind
+        - created_at
+      title: MediaAsset
+      type: object
+    UploadUrlInfo:
+      description: Information required to upload raw bytes directly to storage.
+      properties:
+        curl_example:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional curl example for convenience
+          title: Curl Example
+        required_headers:
+          anyOf:
+            - additionalProperties:
+                type: string
+              type: object
+            - type: 'null'
+          description: Headers that MUST be included when uploading (e.g. Content-Type)
+          title: Required Headers
+        upload_method:
+          description: Upload method
+          title: Upload Method
+          type: string
+        upload_url:
+          description: Signed URL for uploading bytes via PUT
+          title: Upload Url
+          type: string
+      required:
+        - upload_url
+        - upload_method
+      title: UploadUrlInfo
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+
+
+
+
+# Get media asset
+
+> Get a media asset by ID.
+
+Retrieves metadata for a previously created media asset.
+
+Args:
+    media_asset_id: The media asset identifier.
+
+Returns:
+    MediaAsset object with media_asset_id, file_name, extension, kind,
+    metadata, created_at, and updated_at.
+
+Raises:
+    HTTPException: 404 if not found
+
+
+
+## OpenAPI
+
+````yaml GET /marble/v1/media-assets/{media_asset_id}
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/media-assets/{media_asset_id}:
+    get:
+      summary: Get Media Asset
+      description: |-
+        Get a media asset by ID.
+
+        Retrieves metadata for a previously created media asset.
+
+        Args:
+            media_asset_id: The media asset identifier.
+
+        Returns:
+            MediaAsset object with media_asset_id, file_name, extension, kind,
+            metadata, created_at, and updated_at.
+
+        Raises:
+            HTTPException: 404 if not found
+      operationId: get_media_asset_marble_v1_media_assets__media_asset_id__get
+      parameters:
+        - in: path
+          name: media_asset_id
+          required: true
+          schema:
+            title: Media Asset Id
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaAsset'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    MediaAsset:
+      description: |-
+        A user-uploaded media asset stored in managed storage.
+
+        MediaAssets can be images, videos, or binary blobs that are used
+        as input to world generation.
+      properties:
+        created_at:
+          description: Creation timestamp
+          format: date-time
+          title: Created At
+          type: string
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - mp4
+            - png
+            - jpg
+          title: Extension
+        file_name:
+          description: File name
+          title: File Name
+          type: string
+        kind:
+          $ref: '#/components/schemas/MediaAssetKind'
+          description: High-level media type
+          examples:
+            - image
+            - video
+        media_asset_id:
+          description: Server-generated media asset identifier
+          title: Media Asset Id
+          type: string
+        metadata:
+          anyOf:
+            - type: object
+            - type: 'null'
+          description: Optional application-specific metadata
+          title: Metadata
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+      required:
+        - media_asset_id
+        - file_name
+        - kind
+        - created_at
+      title: MediaAsset
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    MediaAssetKind:
+      description: High-level media asset type.
+      enum:
+        - image
+        - video
+      title: MediaAssetKind
+      type: string
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+
+# Generate a World
+
+> Start world generation.
+
+Creates a new world generation job and returns a long-running operation.
+Poll the /operations/{operation_id} endpoint to check generation status
+and retrieve the generated world when complete.
+
+Args:
+    request: The world generation request containing world_prompt, display_name,
+        tags, model, seed, and permission settings.
+
+Returns:
+    GenerateWorldResponse with operation_id and timestamps. Use the operation_id
+    to poll for completion.
+
+Raises:
+    HTTPException: 400 if invalid request or content violates policies
+    HTTPException: 402 if insufficient credits
+    HTTPException: 500 if generation could not be started
+
+
+
+## OpenAPI
+
+````yaml POST /marble/v1/worlds:generate
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/worlds:generate:
+    post:
+      summary: Generate World
+      description: |-
+        Start world generation.
+
+        Creates a new world generation job and returns a long-running operation.
+        Poll the /operations/{operation_id} endpoint to check generation status
+        and retrieve the generated world when complete.
+
+        Args:
+            request: The world generation request containing world_prompt, display_name,
+                tags, model, seed, and permission settings.
+
+        Returns:
+            GenerateWorldResponse with operation_id and timestamps. Use the operation_id
+            to poll for completion.
+
+        Raises:
+            HTTPException: 400 if invalid request or content violates policies
+            HTTPException: 402 if insufficient credits
+            HTTPException: 500 if generation could not be started
+      operationId: generate_world_marble_v1_worlds_generate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorldsGenerateRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateWorldResponse'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    WorldsGenerateRequest:
+      description: >-
+        Request to generate a world from text, image, multi-image, or video
+        input.
+      examples:
+        - display_name: Enchanted Forest
+          model: Marble 0.1-plus
+          permission:
+            public: false
+          seed: 42
+          tags:
+            - fantasy
+            - nature
+          world_prompt:
+            text_prompt: A mystical forest with glowing mushrooms
+            type: text
+        - display_name: World from Image
+          model: Marble 0.1-mini
+          world_prompt:
+            image_prompt:
+              source: uri
+              uri: https://example.com/my-image.jpg
+            is_pano: false
+            text_prompt: A beautiful landscape
+            type: image
+        - permission:
+            public: true
+          world_prompt:
+            type: video
+            video_prompt:
+              media_asset_id: 550e8400e29b41d4a716446655440000
+              source: media_asset
+        - display_name: World from Multiple Images
+          model: Marble 0.1-plus
+          world_prompt:
+            multi_image_prompt:
+              - azimuth: 0
+                content:
+                  source: uri
+                  uri: https://example.com/image1.jpg
+              - azimuth: 180
+                content:
+                  source: uri
+                  uri: https://example.com/image2.jpg
+            type: multi-image
+      properties:
+        display_name:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional display name
+          title: Display Name
+        model:
+          default: Marble 0.1-plus
+          description: The model to use for generation
+          enum:
+            - Marble 0.1-mini
+            - Marble 0.1-plus
+          title: Model
+          type: string
+        permission:
+          $ref: '#/components/schemas/Permission'
+          default:
+            allowed_readers: []
+            allowed_writers: []
+            public: false
+          description: The permission for the world
+        seed:
+          anyOf:
+            - minimum: 0
+              type: integer
+            - type: 'null'
+          description: Random seed for generation
+          title: Seed
+        tags:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Optional tags for the world
+          title: Tags
+        world_prompt:
+          description: The prompt specifying how to generate the world
+          discriminator:
+            mapping:
+              image: '#/components/schemas/ImagePrompt'
+              multi-image: '#/components/schemas/MultiImagePrompt-Input'
+              text: '#/components/schemas/WorldTextPrompt-Input'
+              video: '#/components/schemas/VideoPrompt-Input'
+            propertyName: type
+          oneOf:
+            - $ref: >-
+                #/components/schemas/wlt__marble__v1__public_api__schemas__prompts__WorldTextPrompt
+            - $ref: '#/components/schemas/ImagePrompt'
+            - $ref: >-
+                #/components/schemas/wlt__marble__v1__public_api__schemas__prompts__MultiImagePrompt
+            - $ref: >-
+                #/components/schemas/wlt__marble__v1__public_api__schemas__prompts__VideoPrompt
+          title: World Prompt
+      required:
+        - world_prompt
+      title: WorldsGenerateRequest
+      type: object
+    GenerateWorldResponse:
+      description: Response from world generation endpoint.
+      properties:
+        created_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Creation timestamp
+          title: Created At
+        done:
+          description: True if the operation is completed
+          title: Done
+          type: boolean
+        error:
+          anyOf:
+            - $ref: '#/components/schemas/OperationError'
+            - type: 'null'
+          description: Error information if the operation failed
+        expires_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Expiration timestamp
+          title: Expires At
+        metadata:
+          anyOf:
+            - type: object
+            - type: 'null'
+          description: Service-specific metadata, such as progress percentage
+          title: Metadata
+        operation_id:
+          description: Operation identifier
+          title: Operation Id
+          type: string
+        response:
+          anyOf:
+            - {}
+            - type: 'null'
+          description: >-
+            Result payload when done=true and no error. Structure depends on
+            operation type.
+          title: Response
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+      required:
+        - operation_id
+        - done
+      title: GenerateWorldResponse
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    Permission:
+      description: Access control permissions for a resource.
+      properties:
+        allowed_readers:
+          items:
+            type: string
+          title: Allowed Readers
+          type: array
+        allowed_writers:
+          items:
+            type: string
+          title: Allowed Writers
+          type: array
+        public:
+          default: false
+          title: Public
+          type: boolean
+      title: Permission
+      type: object
+    wlt__marble__v1__public_api__schemas__prompts__WorldTextPrompt:
+      description: |-
+        Text-to-world generation.
+
+        Generates a world from a text description. text_prompt is REQUIRED.
+      properties:
+        disable_recaption:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: If True, use text_prompt as-is without recaptioning
+          title: Disable Recaption
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional text guidance (auto-generated if not provided)
+          title: Text Prompt
+        type:
+          const: text
+          default: text
+          title: Type
+          type: string
+      title: WorldTextPrompt
+      type: object
+    ImagePrompt:
+      description: >-
+        Image-to-world generation.
+
+
+        Generates a world from an image. text_prompt is optional - if not
+        provided,
+
+        it will be generated via recaptioning.
+
+
+        Recommended image formats: jpg, jpeg, png, webp.
+      properties:
+        disable_recaption:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: If True, use text_prompt as-is without recaptioning
+          title: Disable Recaption
+        image_prompt:
+          description: Image content for world generation
+          discriminator:
+            mapping:
+              data_base64: '#/components/schemas/DataBase64Reference'
+              media_asset: '#/components/schemas/MediaAssetReference'
+              uri: '#/components/schemas/UriReference'
+            propertyName: source
+          oneOf:
+            - $ref: '#/components/schemas/MediaAssetReference'
+            - $ref: '#/components/schemas/UriReference'
+            - $ref: '#/components/schemas/DataBase64Reference'
+          title: Image Prompt
+        is_pano:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: Whether the provided image is already a panorama
+          title: Is Pano
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional text guidance (auto-generated if not provided)
+          title: Text Prompt
+        type:
+          const: image
+          default: image
+          title: Type
+          type: string
+      required:
+        - image_prompt
+      title: ImagePrompt
+      type: object
+    wlt__marble__v1__public_api__schemas__prompts__MultiImagePrompt:
+      description: |-
+        Multi-image-to-world generation.
+
+        Generates a world from multiple images. text_prompt is optional.
+
+        Recommended image formats: jpg, jpeg, png, webp.
+      properties:
+        disable_recaption:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: If True, use text_prompt as-is without recaptioning
+          title: Disable Recaption
+        multi_image_prompt:
+          description: List of images with optional spherical locations
+          items:
+            $ref: >-
+              #/components/schemas/wlt__marble__v1__public_api__schemas__prompts__SphericallyLocatedContent
+          title: Multi Image Prompt
+          type: array
+        reconstruct_images:
+          default: false
+          description: >-
+            Whether to use reconstruction mode (allows up to 8 images, otherwise
+            4)
+          title: Reconstruct Images
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional text guidance (auto-generated if not provided)
+          title: Text Prompt
+        type:
+          const: multi-image
+          default: multi-image
+          title: Type
+          type: string
+      required:
+        - multi_image_prompt
+      title: MultiImagePrompt
+      type: object
+    wlt__marble__v1__public_api__schemas__prompts__VideoPrompt:
+      description: |-
+        Video-to-world generation.
+
+        Generates a world from a video. text_prompt is optional.
+
+        Recommended video formats: mp4, webm, mov, avi.
+        Maximum video size: 100MB.
+      properties:
+        disable_recaption:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: If True, use text_prompt as-is without recaptioning
+          title: Disable Recaption
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Optional text guidance (auto-generated if not provided)
+          title: Text Prompt
+        type:
+          const: video
+          default: video
+          title: Type
+          type: string
+        video_prompt:
+          description: Video content for world generation
+          discriminator:
+            mapping:
+              data_base64: '#/components/schemas/DataBase64Reference'
+              media_asset: '#/components/schemas/MediaAssetReference'
+              uri: '#/components/schemas/UriReference'
+            propertyName: source
+          oneOf:
+            - $ref: '#/components/schemas/MediaAssetReference'
+            - $ref: '#/components/schemas/UriReference'
+            - $ref: '#/components/schemas/DataBase64Reference'
+          title: Video Prompt
+      required:
+        - video_prompt
+      title: VideoPrompt
+      type: object
+    OperationError:
+      description: Error information for a failed operation.
+      properties:
+        code:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          description: Error code
+          title: Code
+        message:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Error message
+          title: Message
+      title: OperationError
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+    MediaAssetReference:
+      description: Reference to a previously uploaded MediaAsset.
+      properties:
+        media_asset_id:
+          description: ID of a MediaAsset resource previously created and marked READY
+          title: Media Asset Id
+          type: string
+        source:
+          const: media_asset
+          default: media_asset
+          title: Source
+          type: string
+      required:
+        - media_asset_id
+      title: MediaAssetReference
+      type: object
+    UriReference:
+      description: Reference to content via a publicly accessible URL.
+      properties:
+        source:
+          const: uri
+          default: uri
+          title: Source
+          type: string
+        uri:
+          description: Publicly accessible URL pointing to the media
+          title: Uri
+          type: string
+      required:
+        - uri
+      title: UriReference
+      type: object
+    DataBase64Reference:
+      description: Reference to content via base64-encoded data.
+      properties:
+        data_base64:
+          description: Base64-encoded content data
+          title: Data Base64
+          type: string
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot (e.g., 'jpg', 'png')
+          title: Extension
+        source:
+          const: data_base64
+          default: data_base64
+          title: Source
+          type: string
+      required:
+        - data_base64
+      title: DataBase64Reference
+      type: object
+    wlt__marble__v1__public_api__schemas__prompts__SphericallyLocatedContent:
+      description: Content with a preferred location on the sphere.
+      properties:
+        azimuth:
+          anyOf:
+            - type: number
+            - type: 'null'
+          description: Azimuth angle in degrees
+          title: Azimuth
+        content:
+          description: The content at this location
+          discriminator:
+            mapping:
+              data_base64: '#/components/schemas/DataBase64Reference'
+              media_asset: '#/components/schemas/MediaAssetReference'
+              uri: '#/components/schemas/UriReference'
+            propertyName: source
+          oneOf:
+            - $ref: '#/components/schemas/MediaAssetReference'
+            - $ref: '#/components/schemas/UriReference'
+            - $ref: '#/components/schemas/DataBase64Reference'
+          title: Content
+      required:
+        - content
+      title: SphericallyLocatedContent
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+
+
+# Get a World
+
+> Get a world by ID.
+
+Retrieves a world's details including generated assets if available.
+Only the world owner or users with access to public worlds can retrieve them.
+
+Args:
+    world_id: The unique identifier of the world.
+
+Returns:
+    World object with world_id, display_name, tags, assets, created_at,
+    updated_at, permission, model, world_prompt, and world_marble_url.
+
+Raises:
+    HTTPException: 404 if world not found or access denied
+
+
+
+## OpenAPI
+
+````yaml GET /marble/v1/worlds/{world_id}
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/worlds/{world_id}:
+    get:
+      summary: Get World
+      description: >-
+        Get a world by ID.
+
+
+        Retrieves a world's details including generated assets if available.
+
+        Only the world owner or users with access to public worlds can retrieve
+        them.
+
+
+        Args:
+            world_id: The unique identifier of the world.
+
+        Returns:
+            World object with world_id, display_name, tags, assets, created_at,
+            updated_at, permission, model, world_prompt, and world_marble_url.
+
+        Raises:
+            HTTPException: 404 if world not found or access denied
+      operationId: get_world_marble_v1_worlds__world_id__get
+      parameters:
+        - in: path
+          name: world_id
+          required: true
+          schema:
+            title: World Id
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/World'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    World:
+      description: A generated world, including asset URLs.
+      properties:
+        assets:
+          anyOf:
+            - $ref: '#/components/schemas/WorldAssets'
+            - type: 'null'
+          description: Generated world assets
+        created_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Creation timestamp
+          title: Created At
+        display_name:
+          description: Display name
+          title: Display Name
+          type: string
+        model:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Model used for generation
+          title: Model
+        permission:
+          anyOf:
+            - $ref: '#/components/schemas/Permission'
+            - type: 'null'
+          description: Access control permissions for the world
+        tags:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Tags associated with the world
+          title: Tags
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+        world_id:
+          description: World identifier
+          title: World Id
+          type: string
+        world_marble_url:
+          description: World Marble URL
+          title: World Marble Url
+          type: string
+        world_prompt:
+          anyOf:
+            - discriminator:
+                mapping:
+                  depth-pano: '#/components/schemas/DepthPanoPrompt'
+                  image: '#/components/schemas/Prompt'
+                  inpaint-pano: '#/components/schemas/InpaintPanoPrompt'
+                  multi-image: '#/components/schemas/MultiImagePrompt-Output'
+                  text: '#/components/schemas/WorldTextPrompt-Output'
+                  video: '#/components/schemas/VideoPrompt-Output'
+                propertyName: type
+              oneOf:
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__WorldTextPrompt
+                - $ref: '#/components/schemas/Prompt'
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__MultiImagePrompt
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__VideoPrompt
+                - $ref: '#/components/schemas/DepthPanoPrompt'
+                - $ref: '#/components/schemas/InpaintPanoPrompt'
+            - type: 'null'
+          description: World prompt
+          title: World Prompt
+      required:
+        - world_id
+        - display_name
+        - world_marble_url
+      title: World
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    WorldAssets:
+      description: Downloadable outputs of world generation.
+      properties:
+        caption:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: AI-generated description of the world
+          title: Caption
+        imagery:
+          anyOf:
+            - $ref: '#/components/schemas/ImageryAssets'
+            - type: 'null'
+          description: Imagery assets
+        mesh:
+          anyOf:
+            - $ref: '#/components/schemas/MeshAssets'
+            - type: 'null'
+          description: Mesh assets
+        splats:
+          anyOf:
+            - $ref: '#/components/schemas/SplatAssets'
+            - type: 'null'
+          description: Gaussian splat assets
+        thumbnail_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Thumbnail URL for the world
+          title: Thumbnail Url
+      title: WorldAssets
+      type: object
+    Permission:
+      description: Access control permissions for a resource.
+      properties:
+        allowed_readers:
+          items:
+            type: string
+          title: Allowed Readers
+          type: array
+        allowed_writers:
+          items:
+            type: string
+          title: Allowed Writers
+          type: array
+        public:
+          default: false
+          title: Public
+          type: boolean
+      title: Permission
+      type: object
+    wlt__marble__v1__schema__api_schema__WorldTextPrompt:
+      description: Input prompt class for text-conditioned world generation.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: text
+          default: text
+          title: Type
+          type: string
+      title: WorldTextPrompt
+      type: object
+    Prompt:
+      description: |-
+        For world models generating a world from a single image (+ text).
+        Images can be generated using the :image-generation method.
+        If no text prompt is provided, it will be generated via recaption.
+      properties:
+        image_prompt:
+          $ref: '#/components/schemas/Content'
+        is_pano:
+          default: false
+          title: Is Pano
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: image
+          default: image
+          title: Type
+          type: string
+      required:
+        - image_prompt
+      title: Prompt
+      type: object
+    wlt__marble__v1__schema__api_schema__MultiImagePrompt:
+      description: For world models supporting multi-image (+ text) input.
+      properties:
+        multi_image_prompt:
+          items:
+            $ref: >-
+              #/components/schemas/wlt__marble__v1__schema__api_schema__SphericallyLocatedContent
+          title: Multi Image Prompt
+          type: array
+        reconstruct_images:
+          default: false
+          title: Reconstruct Images
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: multi-image
+          default: multi-image
+          title: Type
+          type: string
+      required:
+        - multi_image_prompt
+      title: MultiImagePrompt
+      type: object
+    wlt__marble__v1__schema__api_schema__VideoPrompt:
+      description: For world models supporting video (+ text) input.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: video
+          default: video
+          title: Type
+          type: string
+        video_prompt:
+          $ref: '#/components/schemas/Content'
+      required:
+        - video_prompt
+      title: VideoPrompt
+      type: object
+    DepthPanoPrompt:
+      description: For models conditioned on a depth pano and text.
+      properties:
+        depth_pano_image:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: depth-pano
+          default: depth-pano
+          title: Type
+          type: string
+        z_max:
+          title: Z Max
+          type: number
+        z_min:
+          title: Z Min
+          type: number
+      required:
+        - depth_pano_image
+        - z_min
+        - z_max
+      title: DepthPanoPrompt
+      type: object
+    InpaintPanoPrompt:
+      description: For models that inpaint the masked portion of a pano image.
+      properties:
+        pano_image:
+          $ref: '#/components/schemas/Content'
+        pano_mask:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: inpaint-pano
+          default: inpaint-pano
+          title: Type
+          type: string
+      required:
+        - pano_image
+        - pano_mask
+      title: InpaintPanoPrompt
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+    ImageryAssets:
+      description: Imagery asset URLs.
+      properties:
+        pano_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Panorama image URL
+          title: Pano Url
+      title: ImageryAssets
+      type: object
+    MeshAssets:
+      description: Mesh asset URLs.
+      properties:
+        collider_mesh_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Collider mesh URL
+          title: Collider Mesh Url
+      title: MeshAssets
+      type: object
+    SplatAssets:
+      description: Gaussian splat asset URLs.
+      properties:
+        spz_urls:
+          anyOf:
+            - additionalProperties:
+                type: string
+              type: object
+            - type: 'null'
+          description: URLs for SPZ format Gaussian splat files
+          title: Spz Urls
+      title: SplatAssets
+      type: object
+    Content:
+      description: >-
+        Represents content (media, text, images) that can be stored inline or
+        via URL.
+
+
+        Supports both direct data storage (up to 10MB) and URL references (up to
+        20MB).
+      properties:
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: Content
+      type: object
+    wlt__marble__v1__schema__api_schema__SphericallyLocatedContent:
+      description: Content with a preferred location on the sphere.
+      properties:
+        azimuth:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Azimuth
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: SphericallyLocatedContent
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+# List Worlds
+
+> List worlds with optional filters.
+
+Returns worlds created through the API with optional filtering and pagination.
+
+Args:
+    request: List request with optional filters:
+        - page_size: Number of results per page (default: 10)
+        - page_token: Pagination token from previous response
+        - status: Filter by status (e.g., "COMPLETED")
+        - model: Filter by model name (e.g., "Marble 0.1-plus")
+        - tags: Filter by tags (matches worlds with any tag)
+        - is_public: Filter by visibility (true=public, false=private, null=all)
+        - created_after: Filter by creation time (after timestamp)
+        - created_before: Filter by creation time (before timestamp)
+        - sort_by: Sort order ("created_at" or "updated_at")
+
+Returns:
+    ListWorldsResponse with worlds list and next_page_token for pagination.
+
+Raises:
+    HTTPException: 400 if invalid parameters
+    HTTPException: 500 if request fails
+
+
+
+## OpenAPI
+
+````yaml POST /marble/v1/worlds:list
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/worlds:list:
+    post:
+      summary: List Worlds
+      description: >-
+        List worlds with optional filters.
+
+
+        Returns worlds created through the API with optional filtering and
+        pagination.
+
+
+        Args:
+            request: List request with optional filters:
+                - page_size: Number of results per page (default: 10)
+                - page_token: Pagination token from previous response
+                - status: Filter by status (e.g., "COMPLETED")
+                - model: Filter by model name (e.g., "Marble 0.1-plus")
+                - tags: Filter by tags (matches worlds with any tag)
+                - is_public: Filter by visibility (true=public, false=private, null=all)
+                - created_after: Filter by creation time (after timestamp)
+                - created_before: Filter by creation time (before timestamp)
+                - sort_by: Sort order ("created_at" or "updated_at")
+
+        Returns:
+            ListWorldsResponse with worlds list and next_page_token for pagination.
+
+        Raises:
+            HTTPException: 400 if invalid parameters
+            HTTPException: 500 if request fails
+      operationId: list_worlds_marble_v1_worlds_list_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListWorldsRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListWorldsResponse'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    ListWorldsRequest:
+      description: Request to list API-generated worlds with optional filters.
+      examples:
+        - model: Marble 0.1-plus
+          page_size: 20
+          sort_by: created_at
+          status: SUCCEEDED
+        - is_public: true
+          page_size: 50
+          sort_by: created_at
+          status: SUCCEEDED
+          tags:
+            - fantasy
+            - nature
+        - created_after: '2024-01-01T00:00:00Z'
+          created_before: '2024-12-31T23:59:59Z'
+          page_size: 100
+          sort_by: created_at
+        - is_public: false
+          model: Marble 0.1-mini
+          page_size: 30
+          tags:
+            - landscape
+      properties:
+        created_after:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Filter worlds created after this timestamp (inclusive)
+          title: Created After
+        created_before:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Filter worlds created before this timestamp (exclusive)
+          title: Created Before
+        is_public:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          description: Filter by public visibility (true=public, false=private)
+          title: Is Public
+        model:
+          anyOf:
+            - enum:
+                - Marble 0.1-mini
+                - Marble 0.1-plus
+              type: string
+            - type: 'null'
+          description: Filter by model used for generation
+          title: Model
+        page_size:
+          default: 20
+          description: Number of results per page (1-100)
+          maximum: 100
+          minimum: 1
+          title: Page Size
+          type: integer
+        page_token:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: >-
+            Cursor token for pagination (opaque base64 string from previous
+            response)
+          title: Page Token
+        sort_by:
+          default: created_at
+          description: Sort results by created_at or updated_at
+          enum:
+            - created_at
+            - updated_at
+          title: Sort By
+          type: string
+        status:
+          anyOf:
+            - enum:
+                - SUCCEEDED
+                - PENDING
+                - FAILED
+                - RUNNING
+              type: string
+            - type: 'null'
+          description: Filter by world status
+          title: Status
+        tags:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Filter by tags (returns worlds with ANY of these tags)
+          title: Tags
+      title: ListWorldsRequest
+      type: object
+    ListWorldsResponse:
+      description: Response containing a list of API-generated worlds.
+      properties:
+        next_page_token:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Token for fetching the next page of results
+          title: Next Page Token
+        worlds:
+          description: List of worlds
+          items:
+            $ref: '#/components/schemas/World'
+          title: Worlds
+          type: array
+      required:
+        - worlds
+      title: ListWorldsResponse
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    World:
+      description: A generated world, including asset URLs.
+      properties:
+        assets:
+          anyOf:
+            - $ref: '#/components/schemas/WorldAssets'
+            - type: 'null'
+          description: Generated world assets
+        created_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Creation timestamp
+          title: Created At
+        display_name:
+          description: Display name
+          title: Display Name
+          type: string
+        model:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Model used for generation
+          title: Model
+        permission:
+          anyOf:
+            - $ref: '#/components/schemas/Permission'
+            - type: 'null'
+          description: Access control permissions for the world
+        tags:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Tags associated with the world
+          title: Tags
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+        world_id:
+          description: World identifier
+          title: World Id
+          type: string
+        world_marble_url:
+          description: World Marble URL
+          title: World Marble Url
+          type: string
+        world_prompt:
+          anyOf:
+            - discriminator:
+                mapping:
+                  depth-pano: '#/components/schemas/DepthPanoPrompt'
+                  image: '#/components/schemas/Prompt'
+                  inpaint-pano: '#/components/schemas/InpaintPanoPrompt'
+                  multi-image: '#/components/schemas/MultiImagePrompt-Output'
+                  text: '#/components/schemas/WorldTextPrompt-Output'
+                  video: '#/components/schemas/VideoPrompt-Output'
+                propertyName: type
+              oneOf:
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__WorldTextPrompt
+                - $ref: '#/components/schemas/Prompt'
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__MultiImagePrompt
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__VideoPrompt
+                - $ref: '#/components/schemas/DepthPanoPrompt'
+                - $ref: '#/components/schemas/InpaintPanoPrompt'
+            - type: 'null'
+          description: World prompt
+          title: World Prompt
+      required:
+        - world_id
+        - display_name
+        - world_marble_url
+      title: World
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+    WorldAssets:
+      description: Downloadable outputs of world generation.
+      properties:
+        caption:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: AI-generated description of the world
+          title: Caption
+        imagery:
+          anyOf:
+            - $ref: '#/components/schemas/ImageryAssets'
+            - type: 'null'
+          description: Imagery assets
+        mesh:
+          anyOf:
+            - $ref: '#/components/schemas/MeshAssets'
+            - type: 'null'
+          description: Mesh assets
+        splats:
+          anyOf:
+            - $ref: '#/components/schemas/SplatAssets'
+            - type: 'null'
+          description: Gaussian splat assets
+        thumbnail_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Thumbnail URL for the world
+          title: Thumbnail Url
+      title: WorldAssets
+      type: object
+    Permission:
+      description: Access control permissions for a resource.
+      properties:
+        allowed_readers:
+          items:
+            type: string
+          title: Allowed Readers
+          type: array
+        allowed_writers:
+          items:
+            type: string
+          title: Allowed Writers
+          type: array
+        public:
+          default: false
+          title: Public
+          type: boolean
+      title: Permission
+      type: object
+    wlt__marble__v1__schema__api_schema__WorldTextPrompt:
+      description: Input prompt class for text-conditioned world generation.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: text
+          default: text
+          title: Type
+          type: string
+      title: WorldTextPrompt
+      type: object
+    Prompt:
+      description: |-
+        For world models generating a world from a single image (+ text).
+        Images can be generated using the :image-generation method.
+        If no text prompt is provided, it will be generated via recaption.
+      properties:
+        image_prompt:
+          $ref: '#/components/schemas/Content'
+        is_pano:
+          default: false
+          title: Is Pano
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: image
+          default: image
+          title: Type
+          type: string
+      required:
+        - image_prompt
+      title: Prompt
+      type: object
+    wlt__marble__v1__schema__api_schema__MultiImagePrompt:
+      description: For world models supporting multi-image (+ text) input.
+      properties:
+        multi_image_prompt:
+          items:
+            $ref: >-
+              #/components/schemas/wlt__marble__v1__schema__api_schema__SphericallyLocatedContent
+          title: Multi Image Prompt
+          type: array
+        reconstruct_images:
+          default: false
+          title: Reconstruct Images
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: multi-image
+          default: multi-image
+          title: Type
+          type: string
+      required:
+        - multi_image_prompt
+      title: MultiImagePrompt
+      type: object
+    wlt__marble__v1__schema__api_schema__VideoPrompt:
+      description: For world models supporting video (+ text) input.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: video
+          default: video
+          title: Type
+          type: string
+        video_prompt:
+          $ref: '#/components/schemas/Content'
+      required:
+        - video_prompt
+      title: VideoPrompt
+      type: object
+    DepthPanoPrompt:
+      description: For models conditioned on a depth pano and text.
+      properties:
+        depth_pano_image:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: depth-pano
+          default: depth-pano
+          title: Type
+          type: string
+        z_max:
+          title: Z Max
+          type: number
+        z_min:
+          title: Z Min
+          type: number
+      required:
+        - depth_pano_image
+        - z_min
+        - z_max
+      title: DepthPanoPrompt
+      type: object
+    InpaintPanoPrompt:
+      description: For models that inpaint the masked portion of a pano image.
+      properties:
+        pano_image:
+          $ref: '#/components/schemas/Content'
+        pano_mask:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: inpaint-pano
+          default: inpaint-pano
+          title: Type
+          type: string
+      required:
+        - pano_image
+        - pano_mask
+      title: InpaintPanoPrompt
+      type: object
+    ImageryAssets:
+      description: Imagery asset URLs.
+      properties:
+        pano_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Panorama image URL
+          title: Pano Url
+      title: ImageryAssets
+      type: object
+    MeshAssets:
+      description: Mesh asset URLs.
+      properties:
+        collider_mesh_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Collider mesh URL
+          title: Collider Mesh Url
+      title: MeshAssets
+      type: object
+    SplatAssets:
+      description: Gaussian splat asset URLs.
+      properties:
+        spz_urls:
+          anyOf:
+            - additionalProperties:
+                type: string
+              type: object
+            - type: 'null'
+          description: URLs for SPZ format Gaussian splat files
+          title: Spz Urls
+      title: SplatAssets
+      type: object
+    Content:
+      description: >-
+        Represents content (media, text, images) that can be stored inline or
+        via URL.
+
+
+        Supports both direct data storage (up to 10MB) and URL references (up to
+        20MB).
+      properties:
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: Content
+      type: object
+    wlt__marble__v1__schema__api_schema__SphericallyLocatedContent:
+      description: Content with a preferred location on the sphere.
+      properties:
+        azimuth:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Azimuth
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: SphericallyLocatedContent
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Get an Operation
+
+> Get an operation by ID.
+
+Poll this endpoint to check the status of a long-running operation.
+When done=true, the response field contains the generated world.
+
+Args:
+    operation_id: The operation identifier from /worlds:generate.
+
+Returns:
+    GetOperationResponse[World] with:
+        - operation_id: Operation identifier
+        - created_at: Creation timestamp
+        - updated_at: Last update timestamp
+        - expires_at: Expiration timestamp
+        - done: true when complete, false while in progress
+        - error: Error details if failed, null otherwise
+        - metadata: Progress information and world_id
+        - response: Generated World if done=true, null otherwise
+
+Raises:
+    HTTPException: 401 if unauthorized
+    HTTPException: 404 if operation not found
+    HTTPException: 500 if request fails
+
+
+
+## OpenAPI
+
+````yaml GET /marble/v1/operations/{operation_id}
+openapi: 3.1.0
+info:
+  description: Public-facing API for the Marble platform
+  summary: Marble Public API v1
+  title: Marble Public API v1
+  version: 1.0.0
+servers:
+  - description: World API
+    url: https://api.worldlabs.ai
+security:
+  - ApiKeyAuth: []
+paths:
+  /marble/v1/operations/{operation_id}:
+    get:
+      summary: Get Operation
+      description: |-
+        Get an operation by ID.
+
+        Poll this endpoint to check the status of a long-running operation.
+        When done=true, the response field contains the generated world.
+
+        Args:
+            operation_id: The operation identifier from /worlds:generate.
+
+        Returns:
+            GetOperationResponse[World] with:
+                - operation_id: Operation identifier
+                - created_at: Creation timestamp
+                - updated_at: Last update timestamp
+                - expires_at: Expiration timestamp
+                - done: true when complete, false while in progress
+                - error: Error details if failed, null otherwise
+                - metadata: Progress information and world_id
+                - response: Generated World if done=true, null otherwise
+
+        Raises:
+            HTTPException: 401 if unauthorized
+            HTTPException: 404 if operation not found
+            HTTPException: 500 if request fails
+      operationId: get_operation_marble_v1_operations__operation_id__get
+      parameters:
+        - in: path
+          name: operation_id
+          required: true
+          schema:
+            title: Operation Id
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetOperationResponse_World_'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Validation Error
+components:
+  schemas:
+    GetOperationResponse_World_:
+      properties:
+        created_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Creation timestamp
+          title: Created At
+        done:
+          description: True if the operation is completed
+          title: Done
+          type: boolean
+        error:
+          anyOf:
+            - $ref: '#/components/schemas/OperationError'
+            - type: 'null'
+          description: Error information if the operation failed
+        expires_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Expiration timestamp
+          title: Expires At
+        metadata:
+          anyOf:
+            - type: object
+            - type: 'null'
+          description: Service-specific metadata, such as progress percentage
+          title: Metadata
+        operation_id:
+          description: Operation identifier
+          title: Operation Id
+          type: string
+        response:
+          anyOf:
+            - $ref: '#/components/schemas/World'
+            - type: 'null'
+          description: >-
+            Result payload when done=true and no error. Structure depends on
+            operation type.
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+      required:
+        - operation_id
+        - done
+      title: GetOperationResponse[World]
+      type: object
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+          type: array
+      title: HTTPValidationError
+      type: object
+    OperationError:
+      description: Error information for a failed operation.
+      properties:
+        code:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          description: Error code
+          title: Code
+        message:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Error message
+          title: Message
+      title: OperationError
+      type: object
+    World:
+      description: A generated world, including asset URLs.
+      properties:
+        assets:
+          anyOf:
+            - $ref: '#/components/schemas/WorldAssets'
+            - type: 'null'
+          description: Generated world assets
+        created_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Creation timestamp
+          title: Created At
+        display_name:
+          description: Display name
+          title: Display Name
+          type: string
+        model:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Model used for generation
+          title: Model
+        permission:
+          anyOf:
+            - $ref: '#/components/schemas/Permission'
+            - type: 'null'
+          description: Access control permissions for the world
+        tags:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Tags associated with the world
+          title: Tags
+        updated_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          description: Last update timestamp
+          title: Updated At
+        world_id:
+          description: World identifier
+          title: World Id
+          type: string
+        world_marble_url:
+          description: World Marble URL
+          title: World Marble Url
+          type: string
+        world_prompt:
+          anyOf:
+            - discriminator:
+                mapping:
+                  depth-pano: '#/components/schemas/DepthPanoPrompt'
+                  image: '#/components/schemas/Prompt'
+                  inpaint-pano: '#/components/schemas/InpaintPanoPrompt'
+                  multi-image: '#/components/schemas/MultiImagePrompt-Output'
+                  text: '#/components/schemas/WorldTextPrompt-Output'
+                  video: '#/components/schemas/VideoPrompt-Output'
+                propertyName: type
+              oneOf:
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__WorldTextPrompt
+                - $ref: '#/components/schemas/Prompt'
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__MultiImagePrompt
+                - $ref: >-
+                    #/components/schemas/wlt__marble__v1__schema__api_schema__VideoPrompt
+                - $ref: '#/components/schemas/DepthPanoPrompt'
+                - $ref: '#/components/schemas/InpaintPanoPrompt'
+            - type: 'null'
+          description: World prompt
+          title: World Prompt
+      required:
+        - world_id
+        - display_name
+        - world_marble_url
+      title: World
+      type: object
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          title: Location
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      type: object
+    WorldAssets:
+      description: Downloadable outputs of world generation.
+      properties:
+        caption:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: AI-generated description of the world
+          title: Caption
+        imagery:
+          anyOf:
+            - $ref: '#/components/schemas/ImageryAssets'
+            - type: 'null'
+          description: Imagery assets
+        mesh:
+          anyOf:
+            - $ref: '#/components/schemas/MeshAssets'
+            - type: 'null'
+          description: Mesh assets
+        splats:
+          anyOf:
+            - $ref: '#/components/schemas/SplatAssets'
+            - type: 'null'
+          description: Gaussian splat assets
+        thumbnail_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Thumbnail URL for the world
+          title: Thumbnail Url
+      title: WorldAssets
+      type: object
+    Permission:
+      description: Access control permissions for a resource.
+      properties:
+        allowed_readers:
+          items:
+            type: string
+          title: Allowed Readers
+          type: array
+        allowed_writers:
+          items:
+            type: string
+          title: Allowed Writers
+          type: array
+        public:
+          default: false
+          title: Public
+          type: boolean
+      title: Permission
+      type: object
+    wlt__marble__v1__schema__api_schema__WorldTextPrompt:
+      description: Input prompt class for text-conditioned world generation.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: text
+          default: text
+          title: Type
+          type: string
+      title: WorldTextPrompt
+      type: object
+    Prompt:
+      description: |-
+        For world models generating a world from a single image (+ text).
+        Images can be generated using the :image-generation method.
+        If no text prompt is provided, it will be generated via recaption.
+      properties:
+        image_prompt:
+          $ref: '#/components/schemas/Content'
+        is_pano:
+          default: false
+          title: Is Pano
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: image
+          default: image
+          title: Type
+          type: string
+      required:
+        - image_prompt
+      title: Prompt
+      type: object
+    wlt__marble__v1__schema__api_schema__MultiImagePrompt:
+      description: For world models supporting multi-image (+ text) input.
+      properties:
+        multi_image_prompt:
+          items:
+            $ref: >-
+              #/components/schemas/wlt__marble__v1__schema__api_schema__SphericallyLocatedContent
+          title: Multi Image Prompt
+          type: array
+        reconstruct_images:
+          default: false
+          title: Reconstruct Images
+          type: boolean
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: multi-image
+          default: multi-image
+          title: Type
+          type: string
+      required:
+        - multi_image_prompt
+      title: MultiImagePrompt
+      type: object
+    wlt__marble__v1__schema__api_schema__VideoPrompt:
+      description: For world models supporting video (+ text) input.
+      properties:
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: video
+          default: video
+          title: Type
+          type: string
+        video_prompt:
+          $ref: '#/components/schemas/Content'
+      required:
+        - video_prompt
+      title: VideoPrompt
+      type: object
+    DepthPanoPrompt:
+      description: For models conditioned on a depth pano and text.
+      properties:
+        depth_pano_image:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: depth-pano
+          default: depth-pano
+          title: Type
+          type: string
+        z_max:
+          title: Z Max
+          type: number
+        z_min:
+          title: Z Min
+          type: number
+      required:
+        - depth_pano_image
+        - z_min
+        - z_max
+      title: DepthPanoPrompt
+      type: object
+    InpaintPanoPrompt:
+      description: For models that inpaint the masked portion of a pano image.
+      properties:
+        pano_image:
+          $ref: '#/components/schemas/Content'
+        pano_mask:
+          $ref: '#/components/schemas/Content'
+        text_prompt:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Text Prompt
+        type:
+          const: inpaint-pano
+          default: inpaint-pano
+          title: Type
+          type: string
+      required:
+        - pano_image
+        - pano_mask
+      title: InpaintPanoPrompt
+      type: object
+    ImageryAssets:
+      description: Imagery asset URLs.
+      properties:
+        pano_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Panorama image URL
+          title: Pano Url
+      title: ImageryAssets
+      type: object
+    MeshAssets:
+      description: Mesh asset URLs.
+      properties:
+        collider_mesh_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Collider mesh URL
+          title: Collider Mesh Url
+      title: MeshAssets
+      type: object
+    SplatAssets:
+      description: Gaussian splat asset URLs.
+      properties:
+        spz_urls:
+          anyOf:
+            - additionalProperties:
+                type: string
+              type: object
+            - type: 'null'
+          description: URLs for SPZ format Gaussian splat files
+          title: Spz Urls
+      title: SplatAssets
+      type: object
+    Content:
+      description: >-
+        Represents content (media, text, images) that can be stored inline or
+        via URL.
+
+
+        Supports both direct data storage (up to 10MB) and URL references (up to
+        20MB).
+      properties:
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: Content
+      type: object
+    wlt__marble__v1__schema__api_schema__SphericallyLocatedContent:
+      description: Content with a preferred location on the sphere.
+      properties:
+        azimuth:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Azimuth
+        data_base64:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Data Base64
+        extension:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: File extension without dot
+          examples:
+            - jpg
+            - png
+            - pdf
+            - txt
+          title: Extension
+        uri:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Uri
+      title: SphericallyLocatedContent
+      type: object
+  securitySchemes:
+    ApiKeyAuth:
+      description: API key for authentication. Get your key from the developer portal.
+      in: header
+      name: WLT-Api-Key
+      type: apiKey
+
+````
+
+---
+
+> To find navigation and other pages in this documentation, fetch the llms.txt file at: https://docs.worldlabs.ai/llms.txt
+
+
+
+
+
+

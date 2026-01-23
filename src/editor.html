@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splatverse - Chunk Editor</title>
+    <link rel="stylesheet" href="./styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Editor-specific styles */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            height: 100%;
+        }
+
+        .editor-sidebar {
+            background: var(--color-bg-secondary);
+            border-right: 1px solid var(--glass-border);
+            padding: var(--space-4);
+            overflow-y: auto;
+        }
+
+        .editor-canvas {
+            position: relative;
+            background: var(--color-bg-primary);
+            overflow: hidden;
+        }
+
+        .editor-canvas canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .editor-properties {
+            background: var(--color-bg-secondary);
+            border-left: 1px solid var(--glass-border);
+            padding: var(--space-4);
+            overflow-y: auto;
+        }
+
+        .chunk-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .chunk-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            background: var(--color-bg-tertiary);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .chunk-item:hover {
+            background: var(--color-bg-elevated);
+        }
+
+        .chunk-item.selected {
+            border-color: var(--color-accent-primary);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .chunk-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg-elevated);
+            border-radius: var(--radius-sm);
+            font-size: 1.25rem;
+        }
+
+        .chunk-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chunk-name {
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chunk-meta {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        /* 2D Map Canvas */
+        .map-canvas {
+            position: absolute;
+            inset: 0;
+        }
+
+        .map-controls {
+            position: absolute;
+            bottom: var(--space-4);
+            right: var(--space-4);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .map-zoom-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-xl);
+            color: var(--color-text-primary);
+            cursor: pointer;
+        }
+
+        .map-zoom-btn:hover {
+            background: var(--color-bg-elevated);
+        }
+
+        /* Chunk node on map */
+        .map-chunk {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: var(--color-bg-elevated);
+            border: 2px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: move;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .map-chunk:hover {
+            border-color: var(--color-accent-secondary);
+        }
+
+        .map-chunk.selected {
+            border-color: var(--color-accent-primary);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .map-chunk.origin {
+            border-color: var(--color-accent-green);
+        }
+
+        /* Portal line */
+        .portal-line {
+            position: absolute;
+            height: 2px;
+            background: var(--color-accent-primary);
+            transform-origin: left center;
+            pointer-events: none;
+        }
+
+        /* Preview panel */
+        .preview-container {
+            aspect-ratio: 16/10;
+            background: var(--color-bg-tertiary);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: var(--space-4);
+        }
+
+        .preview-placeholder {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-tertiary);
+        }
+
+        .editor-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            margin-top: auto;
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="titlebar">
+        <div class="titlebar-drag"></div>
+        <div class="titlebar-title">Chunk Editor</div>
+    </div>
+
+    <div id="app">
+        <div class="editor-container">
+            <!-- Left Sidebar: World List -->
+            <div class="editor-sidebar">
+                <div class="panel-section">
+                    <h3>Worlds</h3>
+                    <div class="select-wrapper" style="margin-bottom: var(--space-4)">
+                        <select id="world-select">
+                            <option value="">Select a world...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Chunks</h3>
+                    <div id="chunk-list" class="chunk-list">
+                        <p class="empty-hint" style="text-align: center; padding: var(--space-4);">
+                            Select a world to see its chunks
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: 2D Map View -->
+            <div class="editor-canvas">
+                <canvas id="map-canvas" class="map-canvas"></canvas>
+
+                <div class="map-controls">
+                    <button class="map-zoom-btn" id="zoom-in">+</button>
+                    <button class="map-zoom-btn" id="zoom-out">−</button>
+                    <button class="map-zoom-btn" id="zoom-reset">⟲</button>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Properties -->
+            <div class="editor-properties">
+                <div class="panel-section">
+                    <h3>Preview</h3>
+                    <div class="preview-container">
+                        <div class="preview-placeholder" id="preview-placeholder">
+                            Select a chunk to preview
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section" id="chunk-properties" style="display: none;">
+                    <h3>Chunk Properties</h3>
+
+                    <div class="form-group">
+                        <label>Prompt</label>
+                        <textarea id="chunk-prompt" rows="3" readonly></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Position</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-2);">
+                            <div>
+                                <label style="font-size: var(--font-size-xs)">X</label>
+                                <input type="number" id="chunk-pos-x" step="1">
+                            </div>
+                            <div>
+                                <label style="font-size: var(--font-size-xs)">Y</label>
+                                <input type="number" id="chunk-pos-y" step="1">
+                            </div>
+                            <div>
+                                <label style="font-size: var(--font-size-xs)">Z</label>
+                                <input type="number" id="chunk-pos-z" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Connections</label>
+                        <div id="chunk-connections" class="chunk-list">
+                            <p class="empty-hint">No connections</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-primary" id="add-chunk">
+                        <span>✨</span> Add New Chunk
+                    </button>
+                    <button class="btn btn-secondary" id="save-changes">
+                        <span>💾</span> Save Changes
+                    </button>
+                    <button class="btn btn-secondary" id="add-portal">
+                        <span>🌀</span> Add Portal
+                    </button>
+                    <button class="btn btn-secondary" id="delete-chunk" style="color: #ef4444;">
+                        <span>🗑️</span> Delete Chunk
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Chunk Modal -->
+    <div id="add-chunk-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Add New Chunk</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="new-chunk-prompt">Describe the new area</label>
+                    <textarea
+                        id="new-chunk-prompt"
+                        placeholder="A crystal cavern with glowing formations..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-chunk-model">Generation Model</label>
+                    <div class="select-wrapper">
+                        <select id="new-chunk-model">
+                            <option value="Marble 0.1-mini">⚡ Mini (150 credits, ~30s)</option>
+                            <option value="Marble 0.1-plus">✨ Plus (1500 credits, ~5min)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Position</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-2);">
+                        <div>
+                            <label style="font-size: var(--font-size-xs)">X</label>
+                            <input type="number" id="new-chunk-x" value="50" step="10">
+                        </div>
+                        <div>
+                            <label style="font-size: var(--font-size-xs)">Y</label>
+                            <input type="number" id="new-chunk-y" value="0" step="1">
+                        </div>
+                        <div>
+                            <label style="font-size: var(--font-size-xs)">Z</label>
+                            <input type="number" id="new-chunk-z" value="0" step="10">
+                        </div>
+                    </div>
+                    <p class="empty-hint" style="margin-top: var(--space-2);">
+                        Tip: Each chunk is ~50 units wide. Place new chunks 50+ units apart.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="generate-chunk-btn">
+                    <span>🚀</span> Generate Chunk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Portal Modal -->
+    <div id="add-portal-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🌀 Add Portal Connection</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>From Chunk</label>
+                    <div class="select-wrapper">
+                        <select id="portal-from-chunk">
+                            <option value="">Select source chunk...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>To Chunk</label>
+                    <div class="select-wrapper">
+                        <select id="portal-to-chunk">
+                            <option value="">Select destination chunk...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Direction</label>
+                    <div class="select-wrapper">
+                        <select id="portal-direction">
+                            <option value="north">North (Forward)</option>
+                            <option value="south">South (Back)</option>
+                            <option value="east">East (Right)</option>
+                            <option value="west">West (Left)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="checkbox-option" style="margin-top: var(--space-3);">
+                    <input type="checkbox" id="portal-bidirectional" checked>
+                    <span>Create bidirectional portal (both ways)</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="create-portal-btn">
+                    <span>🌀</span> Create Portal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generation Progress Modal -->
+    <div id="generation-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content" style="text-align: center; padding: var(--space-6);">
+            <div class="progress-ring" style="margin: 0 auto var(--space-4);">
+                <svg viewBox="0 0 100 100" style="width: 80px; height: 80px;">
+                    <circle class="progress-bg" cx="50" cy="50" r="45" fill="none" stroke="#333" stroke-width="8"/>
+                    <circle class="progress-bar" cx="50" cy="50" r="45" fill="none" stroke="#7c3aed" stroke-width="8"
+                        stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round"
+                        style="transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.3s;"/>
+                </svg>
+            </div>
+            <h3 id="generation-status">Generating chunk...</h3>
+            <p id="generation-detail" class="empty-hint">This may take a moment</p>
+        </div>
+    </div>
+
+    <script type="module" src="./js/editor/editor.js"></script>
+</body>
+
+</html>

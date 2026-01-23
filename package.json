@@ -1,0 +1,26 @@
+{
+    "name": "splatverse",
+    "version": "1.0.0",
+    "description": "Infinite 3D world explorer using World Labs API",
+    "main": "electron/main.js",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "electron": "electron .",
+        "start": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\""
+    },
+    "dependencies": {
+        "@sparkjsdev/spark": "^0.1.10",
+        "better-sqlite3": "^11.0.0",
+        "electron-store": "^8.1.0",
+        "three": "^0.178.0"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2",
+        "electron": "^33.0.0",
+        "electron-rebuild": "^3.2.9",
+        "vite": "^5.4.0",
+        "wait-on": "^7.2.0"
+    }
+}
